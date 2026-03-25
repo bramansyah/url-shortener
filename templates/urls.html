@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Link Saya - LinkPendek{% endblock %}
+
+{% block content %}
+<nav class="sidebar">
+    <a href="{{ url_for('dashboard') }}"><i class="fas fa-chart-line"></i> Dashboard</a>
+    <a href="{{ url_for('dashboard_urls') }}" class="active"><i class="fas fa-link"></i> Link Saya</a>
+    <a href="{{ url_for('index') }}"><i class="fas fa-plus-circle"></i> Buat Baru</a>
+    <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+</nav>
+
+<div class="main-dash">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fas fa-link"></i> Link Saya</h3>
+        <form class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" name="search" placeholder="Cari link..." value="{{ search }}" style="width:250px">
+            <button class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+
+    <div class="data-table">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>Slug</th><th>URL Asli</th><th>Klik</th><th>Unik</th><th>Password</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for u in urls.items %}
+                <tr>
+                    <td><a href="{{ url_for('dashboard_url_detail', url_id=u.id) }}" class="fw-bold text-primary">/{{ u.slug }}</a></td>
+                    <td><small>{{ u.original_url[:45] }}{{ '...' if u.original_url|length > 45 }}</small></td>
+                    <td><span class="badge bg-primary">{{ u.total_clicks }}</span></td>
+                    <td>{{ u.unique_clicks }}</td>
+                    <td>{{ '🔒' if u.password_hash else '-' }}</td>
+                    <td>
+                        {% if u.is_expired %}<span class="badge bg-warning">Kedaluwarsa</span>
+                        {% elif not u.is_active %}<span class="badge bg-secondary">Nonaktif</span>
+                        {% else %}<span class="badge bg-success">Aktif</span>{% endif %}
+                    </td>
+                    <td>{{ u.created_at.strftime('%d/%m/%Y') if u.created_at }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="copyText('{{ u.short_url }}')"><i class="fas fa-copy"></i></button>
+                        <a href="{{ url_for('dashboard_url_detail', url_id=u.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-chart-bar"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% if not urls.items %}
+                <tr><td colspan="8" class="text-center text-muted py-4">Belum ada link. <a href="{{ url_for('index') }}">Buat sekarang!</a></td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        {% if urls.pages > 1 %}
+        <nav class="p-3">
+            <ul class="pagination pagination-sm justify-content-center">
+                {% for p in urls.iter_pages() %}
+                {% if p %}<li class="page-item {{ 'active' if p == urls.page }}"><a class="page-link" href="?page={{ p }}&search={{ search }}">{{ p }}</a></li>
+                {% else %}<li class="page-item disabled"><span class="page-link">...</span></li>{% endif %}
+                {% endfor %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

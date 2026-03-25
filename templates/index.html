@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}LinkPendek - Pemendek URL Gratis{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="hero">
+    <div class="container">
+        <h1>Pendekkan Link Kamu ✂️</h1>
+        <p class="lead mb-4">Buat link pendek gratis dengan statistik klik lengkap</p>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="form-card" style="color:#333">
+                    <form method="POST" action="{{ url_for('shorten_url') }}">
+                        <div class="input-group input-group-lg mb-3">
+                            <input type="url" class="form-control" name="url" placeholder="Tempel URL panjang di sini..." required>
+                            <button class="btn btn-primary px-4" type="submit">
+                                <i class="fas fa-scissors"></i> Pendekkan
+                            </button>
+                        </div>
+
+                        <!-- Opsi Lanjutan -->
+                        <div class="collapse" id="advancedOptions">
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control form-control-sm" name="custom_slug" placeholder="Slug kustom (opsional, contoh: promo-saya)">
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control form-control-sm" name="title" placeholder="Judul (opsional)">
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <input type="password" class="form-control form-control-sm" name="password" placeholder="Password (opsional)">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="number" class="form-control form-control-sm" name="max_clicks" placeholder="Batas klik (opsional)" min="1">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="number" class="form-control form-control-sm" name="expiry_days" placeholder="Kedaluwarsa (hari)" min="1">
+                                </div>
+                            </div>
+                        </div>
+
+                        <a class="btn btn-link btn-sm" data-bs-toggle="collapse" href="#advancedOptions">
+                            <i class="fas fa-cog"></i> Opsi Lanjutan
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistik -->
+<div class="container py-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card-stat p-4">
+                <div style="font-size:2.5rem; font-weight:700; color:#6C5CE7">{{ recent_count }}</div>
+                <div class="text-muted">Link Dibuat</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-stat p-4">
+                <div style="font-size:2.5rem; font-weight:700; color:#e17055">{{ total_clicks }}</div>
+                <div class="text-muted">Total Klik</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card-stat p-4">
+                <div style="font-size:2.5rem; font-weight:700; color:#00b894">100%</div>
+                <div class="text-muted">Gratis Selamanya</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fitur -->
+    <div class="row g-4 mt-5">
+        <div class="col-md-3 text-center">
+            <div class="card-stat p-4">
+                <i class="fas fa-chart-bar fa-3x mb-3" style="color:#6C5CE7"></i>
+                <h5>Statistik Klik</h5>
+                <p class="text-muted small">Lacak klik, perangkat, browser, dan lokasi secara real-time</p>
+            </div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="card-stat p-4">
+                <i class="fas fa-lock fa-3x mb-3" style="color:#e17055"></i>
+                <h5>Link Ber-Password</h5>
+                <p class="text-muted small">Lindungi link dengan password agar tidak sembarang orang akses</p>
+            </div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="card-stat p-4">
+                <i class="fas fa-clock fa-3x mb-3" style="color:#00b894"></i>
+                <h5>Kedaluwarsa Otomatis</h5>
+                <p class="text-muted small">Atur batas waktu dan batas klik untuk setiap link</p>
+            </div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="card-stat p-4">
+                <i class="fas fa-code fa-3x mb-3" style="color:#fdcb6e"></i>
+                <h5>REST API</h5>
+                <p class="text-muted small">Integrasikan ke aplikasi kamu lewat API dengan autentikasi</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="text-center py-4 text-muted">
+    <small>LinkPendek &copy; 2026 | Dibuat dengan ❤️</small>
+</footer>
+{% endblock %}

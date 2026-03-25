@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}404 - Tidak Ditemukan{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+    <div style="font-size:100px">🔍</div>
+    <h2>404 - Link Tidak Ditemukan</h2>
+    <p class="text-muted">Link yang Anda cari tidak ada atau sudah dihapus.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary"><i class="fas fa-home"></i> Kembali ke Beranda</a>
+</div>
+{% endblock %}

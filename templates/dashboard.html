@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - LinkPendek{% endblock %}
+
+{% block content %}
+<nav class="sidebar">
+    <a href="{{ url_for('dashboard') }}" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+    <a href="{{ url_for('dashboard_urls') }}"><i class="fas fa-link"></i> Link Saya</a>
+    <a href="{{ url_for('index') }}"><i class="fas fa-plus-circle"></i> Buat Baru</a>
+    <a href="{{ url_for('logout') }}" style="margin-top:auto"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+</nav>
+
+<div class="main-dash">
+    <h3 class="mb-4">📊 Dashboard</h3>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number">{{ total_urls }}</div><div class="label">Total Link</div></div></div></div>
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number" style="color:#e17055">{{ total_clicks }}</div><div class="label">Total Klik</div></div></div></div>
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number" style="color:#00b894">{{ today_clicks }}</div><div class="label">Klik Hari Ini</div></div></div></div>
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number" style="color:#fdcb6e">{{ active_urls }}</div><div class="label">Link Aktif</div></div></div></div>
+    </div>
+
+    <!-- Grafik -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-chart-area"></i> Klik 30 Hari Terakhir</h5>
+                <canvas id="mainChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-trophy"></i> Link Terpopuler</h5>
+                {% for u in top_urls %}
+                <a href="{{ url_for('dashboard_url_detail', url_id=u.id) }}" class="d-flex justify-content-between align-items-center text-decoration-none mb-2 p-2 rounded" style="background:#f8f9fa">
+                    <div>
+                        <small class="text-primary fw-bold">/{{ u.slug }}</small><br>
+                        <small class="text-muted">{{ u.original_url[:35] }}...</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">{{ u.total_clicks }}</span>
+                </a>
+                {% endfor %}
+                {% if not top_urls %}<p class="text-muted small">Belum ada link</p>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Link Terbaru -->
+    <div class="data-table">
+        <div class="p-3 d-flex justify-content-between">
+            <h5 class="mb-0"><i class="fas fa-clock"></i> Link Terbaru</h5>
+            <a href="{{ url_for('dashboard_urls') }}" class="btn btn-sm btn-outline-primary">Lihat Semua</a>
+        </div>
+        <table class="table table-hover">
+            <thead><tr><th>Slug</th><th>URL Asli</th><th>Klik</th><th>Status</th><th>Dibuat</th><th>Aksi</th></tr></thead>
+            <tbody>
+                {% for u in recent_urls %}
+                <tr>
+                    <td><a href="{{ url_for('dashboard_url_detail', url_id=u.id) }}" class="fw-bold">/{{ u.slug }}</a></td>
+                    <td><small>{{ u.original_url[:50] }}{{ '...' if u.original_url|length > 50 }}</small></td>
+                    <td><span class="badge bg-primary">{{ u.total_clicks }}</span></td>
+                    <td>{% if u.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+                    <td>{{ u.created_at.strftime('%d/%m/%Y') if u.created_at }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="copyText('{{ u.short_url }}')"><i class="fas fa-copy"></i></button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const data = {{ chart_data | tojson }};
+    new Chart(document.getElementById('mainChart'), {
+        type: 'line',
+        data: {
+            labels: data.map(d => d.date),
+            datasets: [{ label: 'Klik', data: data.map(d => d.count), borderColor: '#6C5CE7', backgroundColor: 'rgba(108,92,231,.1)', fill: true, tension: 0.3, borderWidth: 2 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+{% endblock %}

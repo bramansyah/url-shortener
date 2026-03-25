@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Link Nonaktif{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+    <div style="font-size:100px">🚫</div>
+    <h2>Link Dinonaktifkan</h2>
+    <p class="text-muted">Link ini telah dinonaktifkan oleh pemiliknya.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary"><i class="fas fa-home"></i> Kembali</a>
+</div>
+{% endblock %}

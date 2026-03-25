@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Link Berhasil Dibuat!{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="form-card text-center">
+                <div style="font-size:64px; color:#00b894">✅</div>
+                <h3 class="mt-3">Link Berhasil Dibuat!</h3>
+
+                <div class="bg-light rounded p-3 my-4">
+                    <div class="d-flex justify-content-center align-items-center gap-2">
+                        <h4 class="mb-0">
+                            <a href="{{ short.short_url }}" target="_blank" style="color:#6C5CE7">{{ short.short_url }}</a>
+                        </h4>
+                        <button class="btn btn-sm btn-outline-primary copy-btn" onclick="copyText('{{ short.short_url }}')">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <table class="table table-sm text-start">
+                    <tr><td class="text-muted">URL Asli</td><td><a href="{{ short.original_url }}" target="_blank">{{ short.original_url[:60] }}{{ '...' if short.original_url|length > 60 }}</a></td></tr>
+                    <tr><td class="text-muted">Slug</td><td><code>{{ short.slug }}</code></td></tr>
+                    {% if short.password_hash %}<tr><td class="text-muted">Password</td><td>🔒 Dilindungi</td></tr>{% endif %}
+                    {% if short.max_clicks %}<tr><td class="text-muted">Batas Klik</td><td>{{ short.max_clicks }} klik</td></tr>{% endif %}
+                    {% if short.expires_at %}<tr><td class="text-muted">Kedaluwarsa</td><td>{{ short.expires_at.strftime('%d/%m/%Y %H:%M') }}</td></tr>{% endif %}
+                </table>
+
+                <div class="d-flex gap-2 justify-content-center mt-3">
+                    <a href="{{ url_for('url_stats_public', slug=short.slug) }}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar"></i> Lihat Statistik
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Buat Lagi
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LinkPendek{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #6C5CE7; --secondary: #a29bfe; --dark: #2d3436; --gradient: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8); }
+        body { font-family: 'Segoe UI', sans-serif; background: #f8f9fa; }
+        .navbar-custom { background: var(--dark); }
+        .navbar-custom .navbar-brand { color: #fff; font-weight: 700; }
+        .navbar-custom .nav-link { color: rgba(255,255,255,.8); }
+        .navbar-custom .nav-link:hover { color: #fff; }
+        .btn-primary { background: var(--primary); border: none; }
+        .btn-primary:hover { background: #5b4bd5; }
+        .hero { background: var(--gradient); color: #fff; padding: 80px 0; text-align: center; }
+        .hero h1 { font-size: 3rem; font-weight: 800; }
+        .card-stat { border: none; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,.05); transition: .3s; }
+        .card-stat:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,.1); }
+        .sidebar { position: fixed; left: 0; top: 56px; bottom: 0; width: 240px; background: var(--dark); padding-top: 20px; z-index: 99; }
+        .sidebar a { display: block; color: rgba(255,255,255,.7); padding: 12px 24px; text-decoration: none; transition: .2s; }
+        .sidebar a:hover, .sidebar a.active { background: rgba(108,92,231,.3); color: #fff; border-left: 3px solid var(--primary); }
+        .sidebar a i { width: 24px; margin-right: 8px; }
+        .main-dash { margin-left: 240px; padding: 24px; }
+        .data-table { background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); overflow: hidden; }
+        .data-table .table { margin: 0; }
+        .data-table th { background: var(--dark); color: #fff; font-size: 13px; border: none; }
+        .data-table td { font-size: 13px; vertical-align: middle; }
+        .form-card { background: #fff; border-radius: 16px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,.05); }
+        .flash-msg { position: fixed; top: 70px; right: 20px; z-index: 9999; min-width: 300px; }
+        .copy-btn { cursor: pointer; }
+        .copy-btn:hover { color: var(--primary); }
+        .stat-box { text-align: center; padding: 20px; }
+        .stat-box .number { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-box .label { color: #888; font-size: 13px; }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-dash { margin-left: 0; }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/"><i class="fas fa-link"></i> LinkPendek</a>
+            <div class="d-flex gap-2">
+                {% if session.get('user_id') %}
+                <a href="{{ url_for('dashboard') }}" class="nav-link text-white"><i class="fas fa-chart-line"></i> Dashboard</a>
+                <a href="{{ url_for('logout') }}" class="nav-link text-white"><i class="fas fa-sign-out-alt"></i></a>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="nav-link text-white"><i class="fas fa-sign-in-alt"></i> Masuk</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for cat, msg in messages %}
+    <div class="flash-msg alert alert-{{ 'success' if cat == 'success' else 'danger' }} alert-dismissible fade show">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        setTimeout(() => document.querySelectorAll('.flash-msg').forEach(e => e.remove()), 5000);
+        function copyText(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Tersalin!');
+            });
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

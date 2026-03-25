@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Detail /{{ short.slug }} - LinkPendek{% endblock %}
+
+{% block content %}
+<nav class="sidebar">
+    <a href="{{ url_for('dashboard') }}"><i class="fas fa-chart-line"></i> Dashboard</a>
+    <a href="{{ url_for('dashboard_urls') }}"><i class="fas fa-link"></i> Link Saya</a>
+    <a href="{{ url_for('index') }}"><i class="fas fa-plus-circle"></i> Buat Baru</a>
+    <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+</nav>
+
+<div class="main-dash">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>/{{ short.slug }}</h3>
+            <a href="{{ short.original_url }}" target="_blank" class="text-muted small">{{ short.original_url[:80] }}</a>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary" onclick="copyText('{{ short.short_url }}')"><i class="fas fa-copy"></i> Salin</button>
+            <form method="POST" action="{{ url_for('toggle_url', url_id=short.id) }}" class="d-inline">
+                <button class="btn btn-sm {{ 'btn-warning' if short.is_active else 'btn-success' }}">
+                    {{ 'Nonaktifkan' if short.is_active else 'Aktifkan' }}
+                </button>
+            </form>
+            <form method="POST" action="{{ url_for('delete_url', url_id=short.id) }}" class="d-inline" onsubmit="return confirm('Hapus link ini?')">
+                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ringkasan -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number">{{ short.total_clicks }}</div><div class="label">Total Klik</div></div></div></div>
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number" style="color:#e17055">{{ short.unique_clicks }}</div><div class="label">Klik Unik</div></div></div></div>
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number" style="color:#00b894">{{ short.created_at.strftime('%d/%m/%Y') if short.created_at }}</div><div class="label">Dibuat</div></div></div></div>
+        <div class="col-md-3"><div class="card-stat p-3"><div class="stat-box"><div class="number" style="color:#fdcb6e">{{ '🟢' if short.is_active else '🔴' }} {{ 'Aktif' if short.is_active else 'Nonaktif' }}</div><div class="label">Status</div></div></div></div>
+    </div>
+
+    <!-- Edit -->
+    <div class="form-card mb-4">
+        <h5 class="mb-3"><i class="fas fa-edit"></i> Edit Link</h5>
+        <form method="POST" action="{{ url_for('edit_url', url_id=short.id) }}" class="row g-2">
+            <div class="col-md-4"><input type="text" class="form-control form-control-sm" name="title" value="{{ short.title }}" placeholder="Judul"></div>
+            <div class="col-md-6"><input type="url" class="form-control form-control-sm" name="original_url" value="{{ short.original_url }}" placeholder="URL Tujuan"></div>
+            <div class="col-md-2"><button class="btn btn-sm btn-primary w-100"><i class="fas fa-save"></i> Simpan</button></div>
+        </form>
+    </div>
+
+    <!-- Grafik & Perangkat -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-8">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-chart-line"></i> Klik 30 Hari Terakhir</h5>
+                <canvas id="clickChart" height="200"></canvas>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-mobile-alt"></i> Perangkat</h5>
+                <canvas id="deviceChart" height="200"></canvas>
+                {% for d in device_stats %}
+                <div class="d-flex justify-content-between small mt-1"><span>{{ d.name }}</span><strong>{{ d.percent }}%</strong></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Browser, Sumber, Jam -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-globe"></i> Browser</h5>
+                {% for b in browser_stats %}
+                <div class="d-flex justify-content-between mb-2"><span>{{ b.name }}</span>
+                <div><div class="progress d-inline-block" style="width:80px;height:6px"><div class="progress-bar" style="width:{{ b.percent }}%;background:#6C5CE7"></div></div> <small>{{ b.count }}</small></div></div>
+                {% endfor %}
+                {% if not browser_stats %}<p class="text-muted small">Belum ada data</p>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-share-alt"></i> Sumber</h5>
+                {% for r in referrer_stats %}
+                <div class="d-flex justify-content-between mb-2"><span>{{ r.name[:25] }}</span>
+                <div><div class="progress d-inline-block" style="width:80px;height:6px"><div class="progress-bar bg-success" style="width:{{ r.percent }}%"></div></div> <small>{{ r.count }}</small></div></div>
+                {% endfor %}
+                {% if not referrer_stats %}<p class="text-muted small">Belum ada data</p>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-card">
+                <h5 class="mb-3"><i class="fas fa-clock"></i> Klik per Jam</h5>
+                <canvas id="hourlyChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log -->
+    <div class="data-table">
+        <div class="p-3"><h5 class="mb-0"><i class="fas fa-list"></i> Log Klik</h5></div>
+        <table class="table table-hover">
+            <thead><tr><th>Waktu</th><th>IP</th><th>Perangkat</th><th>Browser</th><th>OS</th><th>Sumber</th></tr></thead>
+            <tbody>
+                {% for c in clicks %}
+                <tr>
+                    <td>{{ c.clicked_at.strftime('%d/%m %H:%M') if c.clicked_at }}</td>
+                    <td><code>{{ c.ip_address }}</code></td>
+                    <td><span class="badge bg-secondary">{{ c.device_type }}</span></td>
+                    <td>{{ c.browser }}</td>
+                    <td>{{ c.os }}</td>
+                    <td>{{ c.referrer[:25] if c.referrer else 'Langsung' }}</td>
+                </tr>
+                {% endfor %}
+                {% if not clicks %}<tr><td colspan="6" class="text-center text-muted py-3">Belum ada klik</td></tr>{% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const cd = {{ chart_data | tojson }};
+    new Chart(document.getElementById('clickChart'), { type: 'line', data: { labels: cd.map(d=>d.date), datasets: [{ label:'Klik', data:cd.map(d=>d.count), borderColor:'#6C5CE7', backgroundColor:'rgba(108,92,231,.1)', fill:true, tension:.3 }] }, options: { plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} } });
+
+    const dd = {{ device_stats | tojson }};
+    if(dd.length) new Chart(document.getElementById('deviceChart'), { type:'doughnut', data: { labels:dd.map(d=>d.name), datasets:[{data:dd.map(d=>d.count), backgroundColor:['#6C5CE7','#e17055','#00b894','#fdcb6e','#74b9ff']}] }, options: { plugins:{legend:{display:false}} } });
+
+    const hd = {{ hourly_stats | tojson }};
+    new Chart(document.getElementById('hourlyChart'), { type:'bar', data: { labels:hd.map(d=>d.hour+':00'), datasets:[{label:'Klik', data:hd.map(d=>d.count), backgroundColor:'rgba(108,92,231,.5)', borderRadius:4}] }, options: { plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true},x:{ticks:{font:{size:9}}}} } });
+</script>
+{% endblock %}
